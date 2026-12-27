@@ -1,0 +1,43 @@
+SOULX CHATTERBOX — ADMIN + GOOGLE SIGN-IN FIX
+
+Is patch mein kya badla:
+1. Final admin login ab Firebase callable Function `verifySoulxAdmin` ko access code bhejta hai. Code HTML/JavaScript mein save nahi hota.
+2. Server owner Firebase UID aur secret access code dono verify karta hai; uske baad hi `soulxAdmin` custom claim set hota hai.
+3. Admin gear footer mein 18px aur low-opacity rakha gaya hai.
+4. Legacy member search ab protected `/users` root ko read nahi karta. Woh `publicProfileIndex` aur `publicProfiles` se discoverable accounts padhta hai.
+5. Existing UI, intro assets aur existing app files ko remove nahi kiya gaya.
+
+ADMIN DEPLOY — zaroori steps
+A. Firebase Console → Authentication → Users mein apne owner Google account ko sign in karke register karein. Us user ka UID copy karein.
+B. Project root mein Firebase CLI login karein aur project select karein:
+   firebase login
+   firebase use soulx-c8ea1
+C. Do secrets set karein:
+   firebase functions:secrets:set SOULX_ADMIN_ACCESS_CODE
+   Is prompt par admin code enter karein jo owner ne diya hai.
+   firebase functions:secrets:set SOULX_ADMIN_UID
+   Is prompt par Firebase Authentication se copy kiya hua owner UID enter karein.
+D. Functions deploy karein:
+   cd functions
+   npm install
+   cd ..
+   firebase deploy --only functions:verifySoulxAdmin
+E. Realtime Database rules deploy karein:
+   firebase deploy --only database
+F. Website par owner Google account se sign in karein. Profile banne ke baad footer ke chhote gear par tap karein, access code enter karein.
+
+GOOGLE SIGN-IN — Firebase Console setup
+1. Firebase Console → Authentication → Sign-in method → Google → Enable → Save.
+2. Authentication → Settings → Authorized domains mein ye domains add hon:
+   soulxchatting.netlify.app
+   Netlify par jo actual production/custom domain use ho, woh bhi add karein.
+3. Google provider ke support email / OAuth consent details complete karein.
+4. Netlify par deployed website ko HTTPS se kholein. Browser ka popup/redirect block na ho.
+5. Test: ek fresh Google account se sign in karein, profile name + unique username save karein, sign out karke dobara sign in karein.
+
+IMPORTANT
+- Admin access code ko HTML, Git repository, README, screenshots ya public configuration mein mat daalein.
+- Owner UID zaroori hai: code akela admin rights nahi deta.
+- Existing Firebase rules mein admin read/write permissions `soulxAdmin` custom claim par based hain. Function deploy kiye bina admin panel global records nahi padh payega.
+- Google provider enable karna aur authorized domains add karna Firebase Console ka kaam hai; sirf HTML edit se Google OAuth enable nahi ho sakta.
+- Is environment se Firebase/Netlify project par deploy ya live Google login test nahi hua. Deployment ke baad do alag accounts/devices se test karein.

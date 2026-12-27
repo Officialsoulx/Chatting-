@@ -1,0 +1,18 @@
+SOULX — DEPLOYMENT CHECKLIST
+
+1. Confirm the Firebase project ID and Realtime Database URL in index.html.
+2. In Firebase Authentication, enable Email/Password and Google providers.
+3. Add the exact Netlify domain to Firebase Authentication authorized domains.
+4. Deploy firebase/database.rules.json only after reviewing it in Rules Simulator.
+5. Configure Firebase Storage rules for authenticated chat attachments and admin
+   media. Do not allow unrestricted public writes.
+6. Deploy the missing callable functions required by the frontend:
+   verifySoulxAdmin, sxCreateAdminMusicUpload, sxDeleteAdminMusic, plus the
+   LiveKit token/signalling functions used by the call module.
+7. Configure the Supabase project URL and service-role secret as server-side
+   Edge Function secrets only. Deploy rapid-handler and apply the SQL migration
+   to the same Supabase project.
+8. Verify account registration, username uniqueness, search, friend requests,
+   two-account chat, attachment upload, status persistence, music upload, admin
+   moderation, presence, receipts and calls using two distinct test accounts.
+9. Only after those tests pass should the deployment be labelled production-ready.

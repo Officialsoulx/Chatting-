@@ -1,0 +1,36 @@
+SOULX CHATTERBOX — FINAL SOURCE PATCH (27-12-2026)
+
+Is package mein existing app UI/assets ko preserve karke ye source-level fixes kiye gaye hain:
+1) Email/password sign-in, registration aur password-reset flow ko preserve kiya.
+2) Google sign-in popup/redirect flow ko preserve kiya.
+3) Phone sign-in ke liye international phone input, Firebase reCAPTCHA, SMS OTP send aur OTP verification flow add kiya.
+4) Teeno providers ke baad same SOULX profile-completion flow use hota hai. Existing Firebase UID/profile ko replace nahi kiya jata.
+5) Admin directory repair ko client-side /users root read se hata kar owner-only callable Function repairSoulxDirectory mein shift kiya. Ye Firebase Auth users ko page-wise check karke existing users/{uid} profiles ke publicProfiles/publicProfileIndex entries rebuild karta hai; UID, messages, chats aur friends delete nahi karta.
+6) Existing group creation atomic chat write aur group index writes retain kiye.
+7) Existing friend request/acceptance logic aur rules retain kiye.
+
+IMPORTANT LIMITS / DEPLOYMENT REQUIRED:
+- Admin access code BASS@0987 ko Firebase Functions secret SOULX_ADMIN_ACCESS_CODE mein set karna hoga; code ko HTML mein hardcode nahi kiya gaya.
+- SOULX_ADMIN_UID mein owner Firebase Auth UID set karna hoga.
+- Phone OTP ke liye Firebase Console mein Phone provider ON, SMS region policy configured, authorized domain set, reCAPTCHA allowed aur SMS quota available hona chahiye. Kuch projects mein billing/quota requirements ho sakti hain.
+- Google provider ON aur Netlify live domain Authorized domains mein hona chahiye.
+- Firebase Realtime Database rules deploy karni hongi.
+- Existing users jinke users/{uid} record mein username/name hi nahi hai, unke liye admin repair profile invent nahi karega. Un users ko same UID ke saath profile-completion flow se profile banana hoga.
+- Cross-provider account merging (same email par Google + password + phone) Firebase automatic guarantee nahi karta. Linking/merge ko user authentication proof ke saath separately handle karna hota hai; duplicate UID accounts ko automatically merge nahi kiya gaya.
+- Live Firebase/Google/phone OTP/SMS, multi-account friends/groups, Netlify deploy ya push notifications ko is offline source build se verify nahi kiya ja sakta.
+
+DEPLOY:
+1. Firebase Console > Authentication > Sign-in method: Google, Email/Password, Phone ON.
+2. Authentication > Settings > Authorized domains: soulxchatting.netlify.app aur aapka actual custom domain add karein.
+3. Owner UID Firebase Authentication > Users se copy karein.
+4. Project root se:
+   firebase login
+   firebase use soulx-c8ea1
+   firebase functions:secrets:set SOULX_ADMIN_ACCESS_CODE   (prompt par BASS@0987 enter karein)
+   firebase functions:secrets:set SOULX_ADMIN_UID           (prompt par owner UID enter karein)
+   cd functions && npm install && cd ..
+   firebase deploy --only functions,database
+5. Updated index.html, sw.js aur assets ko Netlify par deploy karein.
+6. Test: Google new/existing user, email register/login/reset, phone OTP, 2 accounts friend request/accept, direct chat, group create/message, admin login, directory repair.
+
+Do not delete old Firebase data or users as a shortcut. Take a Realtime Database export before deploying rules or migrations.

@@ -1,0 +1,15 @@
+SOULX CHATTERBOX — Firebase deployment notes
+
+1) Firebase Console → Realtime Database → Rules: import firebase/database.rules.json.
+2) Firestore → Rules: import firebase/firestore.rules only if your app actually uses Firestore. The current chat implementation inspected here uses Realtime Database.
+3) Admin access: the HTML no longer uses a shared hardcoded PIN. A trusted Firebase Admin SDK environment must assign a custom claim admin=true OR soulxAdmin=true to the owner's UID. Never set this claim from client-side code.
+4) Ensure Authentication providers (Google and Email/Password) are enabled and Authorized domains include your Netlify domain.
+5) Username directory: each registered user must have users/{uid}, usernames/{normalizedUsername} = uid, publicProfiles/{uid}, and publicProfileIndex/{uid}. The frontend profile save routine writes these records. Existing accounts may need a one-time authenticated profile-save/rebuild.
+6) Chat: current frontend uses chats/{chatId}/members, chats/{chatId}/messages, and userChats/{uid}/{chatId}. Both members must be listed in chats/{chatId}/members.
+7) Offline intro: service worker caches assets/SOULX_INTRO.mp4 after first successful online visit. Offline playback cannot work before the file has been cached. Use HTTPS (Netlify does).
+
+IMPORTANT SECURITY/TESTING LIMITS
+- Rules are aligned to the paths found in the supplied frontend scripts, but Firebase Rules Simulator and live two-account tests have not been run against your project.
+- Some legacy app modules still use localStorage. Do not assume every feature (statuses, music, admin settings, push notifications, LiveKit) is cloud-complete.
+- The account-per-Gmail limit cannot be securely enforced by Realtime Database Rules. It needs a trusted signup backend (Firebase Auth blocking function / Cloud Functions or another trusted server) that checks email account counts before allowing account creation.
+- The rules deliberately keep users/{uid} private; public discovery reads publicProfiles and publicProfileIndex.

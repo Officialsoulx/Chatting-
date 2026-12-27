@@ -1,0 +1,13 @@
+PATCH STATUS — NOT A PRODUCTION CERTIFICATION
+
+Changes in this patch:
+- Realtime Database rules expanded to cover the exact paths referenced by inspected frontend scripts: public profile directory, friends/requests, chats/messages/indexes, call inbox/history, settings, discovery and support tickets.
+- Firestore admin claim accepts both admin and soulxAdmin; public profile/index matches added.
+- Removed the client-side shared admin PIN check; admin UI now requires Firebase ID token custom claim admin=true or soulxAdmin=true.
+- Offline intro asset and service worker retained.
+
+Not verified against live Firebase:
+- Authentication sign-in, two-account messaging, friend request multipath writes, group chats, call signalling, Storage uploads, admin operations, account limits, and offline browser caching.
+- Firebase Realtime Database Rules have not been run in the Firebase Rules Simulator.
+
+Do not describe this as fully working until the deploy notes are followed and the tests are run.

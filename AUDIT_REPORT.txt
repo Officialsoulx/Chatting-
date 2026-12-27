@@ -1,0 +1,32 @@
+SOULX CHATTERBOX — AUDIT & PATCH REPORT
+
+CHECKS COMPLETED
+- Verified HTML package exists and contains 25 inline script blocks.
+- All 25 inline JavaScript blocks pass Node.js syntax checks.
+- Verified intro MP4 is a valid 36.28-second video (7,654,593 bytes).
+- Fixed the broken intro source path: it now points to ./assets/SOULX_INTRO.mp4.
+- Added a service worker that caches the shell and intro MP4 after the first successful online visit; includes byte-range responses for offline video seeking.
+
+IMPORTANT OFFLINE LIMIT
+- A hosted site cannot be used offline on the very first visit unless its files were already downloaded/installed.
+- Visit the HTTPS site once while online and allow the intro video to finish loading/cache. Later visits can use the cached intro offline.
+- Browser audio autoplay restrictions still apply; user may need to tap Play.
+
+BLOCKERS FOUND — NOT CLAIMED FIXED
+1. The supplied Realtime Database rules do not grant access to app paths used by the current frontend, including chats, userChats, publicProfiles, publicProfileIndex, friends, friendRequests, and statuses. Reads/writes to these paths can be denied. A corrected ruleset must be designed against the exact data model and tested before deployment.
+2. Username search reads /usernames and then /publicProfiles/{uid}; only /usernames is covered by the supplied rules. Therefore profile lookup can fail even when a username exists.
+3. Messaging uses Firebase Realtime Database paths /chats/{id}/messages and /userChats/{uid}; these are not covered by the supplied RTDB rules. This is a direct likely cause of failed messaging.
+4. The new Supabase rapid-handler is not called anywhere in index.html (zero rapid-handler references). Therefore its username-search, send-message, and account-policy actions are not integrated into the frontend.
+5. The frontend still contains legacy localStorage paths (112 occurrences). Some may be harmless UI state, but critical data paths need individual review; they cannot be assumed cloud-synced.
+6. The SQL schema/Edge Function is a separate data model from the app's Firebase RTDB chat model. It does not automatically repair Firebase messaging.
+7. Admin account limits cannot reliably prevent Firebase Auth account creation unless signup is gated by trusted server-side Firebase Auth logic (for example, an Identity Platform blocking function where available, or a controlled signup gateway). The provided Edge Function registration action alone is post-authentication and does not prevent Auth account creation.
+8. LiveKit, Storage rules, push notifications, and two-account cross-device tests remain unverified.
+
+DEPLOYMENT NOTES
+- Deploy the whole folder preserving index.html, sw.js, and assets/ at the same site root.
+- HTTPS hosting is required for service workers (localhost is allowed for development).
+- Do not put Supabase service-role keys or Firebase service-account private keys in index.html.
+- Do not deploy a broad-open Realtime Database ruleset to make the errors disappear; that would expose private data.
+
+RESULT
+The offline intro path and cache behavior are patched. The syntax and video-file checks passed. Login, registered-user search, messaging, and admin account enforcement are NOT yet verified or fully fixed because the supplied database rules and backend/frontend schemas do not match. This package must not be described as fully production-ready.

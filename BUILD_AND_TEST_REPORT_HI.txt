@@ -1,0 +1,53 @@
+SOULX CHATTERBOX — BUILD / TEST REPORT
+====================================
+
+Included UI/source is preserved from the latest available SOULX_FIREBASE_RULES_AND_HTML.zip.
+No screens or existing feature sections were intentionally removed.
+
+LOCAL SOURCE CHECKS
+-------------------
+- index.html: 1,390,817 bytes.
+- Inline script blocks: 26 total; 16 non-empty.
+- Node.js syntax check: all 16 non-empty inline scripts passed.
+- firebase/database.rules.json: valid JSON.
+- Intro video and preview image retained in assets/.
+- Supabase migration and rapid-handler Edge Function source retained.
+
+IMPORTANT: syntax checks are not live integration tests.
+
+KNOWN ITEMS THAT ARE NOT CERTIFIED WORKING
+------------------------------------------
+1. Google and email authentication require Firebase Console provider settings,
+   authorized domains, and valid profile creation. These cannot be confirmed offline.
+2. Username directory reads Firebase Realtime Database paths. User profiles must
+   be written to publicProfiles and publicProfileIndex and the deployed rules must
+   permit the intended reads/writes.
+3. Direct messaging is implemented against Realtime Database chats/messages and
+   userChats indexes. It has not been tested with two real accounts/devices.
+4. Status Studio currently stores status records and media keys locally. A local
+   status is not a cross-device/cloud status.
+5. Music selection can use local catalog items. Shared admin music upload depends
+   on Firebase callable functions sxCreateAdminMusicUpload and sxDeleteAdminMusic,
+   plus the Supabase bucket and its policies. Those Firebase callable function
+   implementations are not included in this package.
+6. Admin verification calls verifySoulxAdmin. Its deployed callable function and
+   custom claim assignment must exist; a UI check alone is not secure.
+7. LiveKit calling requires deployed token/signalling functions and valid LiveKit
+   credentials. No live call test has been performed.
+8. Push notifications require a real Web Push VAPID key and messaging setup.
+9. Online/last-seen privacy controls appear in the UI, but server-side enforcement
+   and presence synchronization must be verified against the deployed rules.
+10. Firebase Storage rules and firebase.json deployment configuration were not
+    present in the source archive and have not been invented here.
+
+DEPLOYMENT SAFETY
+-----------------
+- Never put Firebase Admin service-account keys, Supabase service-role keys, or
+  LiveKit API secrets in index.html.
+- Do not deploy permissive database/storage rules to make errors disappear.
+- Apply the SQL migration only to the intended Supabase project after checking
+  that its URL matches the frontend configuration.
+- Deploy backend functions before enabling UI actions that call them.
+
+This package is a checked source bundle, not a claim that all remote services are
+already configured or that production tests have passed.

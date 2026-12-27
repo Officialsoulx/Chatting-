@@ -1,0 +1,28 @@
+SOULX CHATTERBOX — FRIEND-FIRST + PRIVACY + CONTACT UPDATE
+
+SOURCE-LEVEL CHANGES
+1. Direct chat now requires an accepted friendship in the client flow. Non-friends see Add friend first; after acceptance the Message action appears.
+2. Member search results now use Add friend / Requested / Accept / Message states rather than exposing a direct Chat action for everyone.
+3. Group member selection now lists accepted friends only. If there are no accepted friends, the screen explains that users must add friends first.
+4. Added an admin Privacy tab to publish Privacy Policy and Community Guidelines to Firebase appConfig/privacyPolicy.
+5. Contact Us admin editor now supports heading, description, email, phone, multiple named HTTPS links and one image/PDF attachment (5 MB maximum) uploaded to Firebase Storage.
+6. Public Contact Us renders the published content, links and uploaded attachment.
+7. Existing Firebase UIDs and user data are not deleted or rewritten by these UI changes.
+
+ADMIN ACCESS CODE
+Set the Firebase Functions secret SOULX_ADMIN_ACCESS_CODE to BASS@0987. Do not put this code in index.html, JavaScript, or a public config file. The owner UID allowlist secret SOULX_ADMIN_UID is also required. The secure server function must be deployed before admin verification works.
+
+IMPORTANT LIMITS
+- This is a source update, not a live deployment. Google, Email/Password and Phone sign-in depend on Firebase Console provider settings, authorized domains, phone SMS policy/quota and a live domain.
+- Existing accounts can only appear in suggestions if they have a valid users/{uid} record with name and username and a published public profile/index. Use the owner-only Repair registered-user directory function after deployment. Accounts missing profile details must complete their profile using the same UID.
+- Client-side friend-first checks improve the app flow but are not a complete server-side anti-abuse guarantee. Review Firebase rules before production release.
+- Contact image/PDF upload requires Firebase Storage enabled and Storage security rules that allow only verified admins to write appConfig/contact/*.
+- Browser notifications work only with permission and while supported by the browser. Background push requires FCM service worker, VAPID/web push setup and a deployed sender function.
+- No live Firebase/Netlify/Google/SMS or two-device tests were possible from this source-only environment.
+
+DEPLOY
+1. Configure Firebase Auth: Google, Email/Password and Phone; add the Netlify domain under Authorized domains.
+2. Set SOULX_ADMIN_ACCESS_CODE to BASS@0987 and SOULX_ADMIN_UID to the exact owner Firebase Auth UID.
+3. Install Functions dependencies and deploy Functions + Realtime Database rules.
+4. Configure Firebase Storage rules for admin-only appConfig/contact uploads, then deploy the updated site files to Netlify.
+5. Test with two separate registered accounts: request -> accept -> direct chat; group create with accepted friends; Google/email/phone auth; password reset email; admin login; Contact Us and policy publish/read.

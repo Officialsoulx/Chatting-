@@ -1,0 +1,29 @@
+SOULX CHATTERBOX — ADVANCED FIXES
+================================
+
+इस build में source-level पर किए गए बदलाव:
+1. Group creation अब पूरा chat object एक atomic Firebase write में बनाता है। पहले sequential child writes से rules के कारण आधा group बनकर रुक सकता था।
+2. Admin Accounts tab के लिए /users root read केवल soulxAdmin/admin claim वाले account को दिया गया है; सामान्य users को दूसरे users का private record नहीं मिलता।
+3. Support Chat जोड़ा गया: user अपना support conversation शुरू कर सकता है; admin panel के Reports/Support inbox से conversation खोलकर जवाब दे सकता है। Messages अलग supportMessages path में हैं और rules ticket owner/admin के हिसाब से access रोकती हैं।
+4. Support conversation खुला होने पर admin reply realtime दिखता है। Browser notification permission मिलने पर tab background में होने पर notification भी दिख सकती है। यह background push service का विकल्प नहीं है।
+5. About SOULX page अब Firebase appConfig/aboutSolix पढ़ता है और Admin > About से title, description और website publish किए जा सकते हैं। About Owner अलग से manage होता है।
+6. Admin account disable action के लिए sxAdminSetUserDisabled callable function जोड़ा गया।
+7. Firebase Realtime Database rules में support ticket ownership, support messages और admin-only user directory access जोड़ा गया।
+
+जो अभी भी deployment/configuration पर निर्भर है:
+- Firebase Console में Google provider और Email/Password provider enabled होने चाहिए।
+- Authorized domains में soulxchatting.netlify.app और आपका actual deployed domain होना चाहिए।
+- Firebase Functions deploy करनी होंगी; SOULX_ADMIN_ACCESS_CODE और SOULX_ADMIN_UID secrets सेट करने होंगे।
+- नई Database Rules deploy करनी होंगी।
+- Browser notifications के लिए user permission और supported browser जरूरी है। Background push के लिए VAPID key + messaging service worker configuration अलग से पूरी करनी होगी।
+- Google OAuth, multi-account messaging, group creation और support replies का live test Firebase project पर ही किया जा सकता है। इस source check से live deployment का दावा नहीं किया गया है।
+
+Deployment:
+  firebase login
+  firebase use soulx-c8ea1
+  firebase functions:secrets:set SOULX_ADMIN_ACCESS_CODE
+  firebase functions:secrets:set SOULX_ADMIN_UID
+  cd functions && npm install && cd ..
+  firebase deploy --only functions,database
+
+Secrets terminal prompt में भरें; इन्हें HTML/JavaScript में न डालें।

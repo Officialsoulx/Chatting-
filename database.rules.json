@@ -1,0 +1,173 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      ".read": "auth != null && (auth.token.admin === true || auth.token.soulxAdmin === true)",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.token.admin === true || auth.token.soulxAdmin === true)",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['uid','username']) && newData.child('uid').val() === $uid"
+      }
+    },
+    "usernames": {
+      ".read": "auth != null",
+      "$username": {
+        ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || data.val() === auth.uid)",
+        ".validate": "newData.isString() && newData.val() === auth.uid"
+      }
+    },
+    "publicProfiles": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && (auth.uid === $uid || auth.token.admin === true || auth.token.soulxAdmin === true)",
+        ".validate": "!newData.exists() || (newData.child('uid').val() === $uid && newData.child('username').isString() && newData.child('name').isString())"
+      }
+    },
+    "publicProfileIndex": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && (auth.uid === $uid || auth.token.admin === true || auth.token.soulxAdmin === true)",
+        ".validate": "!newData.exists() || newData.child('uid').val() === $uid"
+      }
+    },
+    "userSettings": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "privateUsers": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "userDiscovery": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "!newData.exists() || (newData.child('lat').isNumber() && newData.child('lng').isNumber())"
+      }
+    },
+    "friends": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('friends').child(auth.uid).child($uid).child('status').val() === 'accepted')",
+        "$peer": {
+          ".write": "auth != null && ((auth.uid === $uid && root.child('friendRequests').child($uid).child($peer).exists()) || (auth.uid === $peer && root.child('friendRequests').child($peer).child($uid).exists()) || (auth.uid === $uid && $peer === auth.uid))"
+        }
+      }
+    },
+    "friendRequests": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$from": {
+          ".write": "auth != null && auth.uid === $from && $from !== $to && newData.child('fromUid').val() === $from && newData.child('toUid').val() === $to",
+          ".read": "auth != null && (auth.uid === $to || auth.uid === $from)"
+        }
+      }
+    },
+    "outgoingFriendRequests": {
+      "$from": {
+        ".read": "auth != null && auth.uid === $from",
+        "$to": {
+          ".write": "auth != null && auth.uid === $from && newData.child('toUid').val() === $to",
+          ".read": "auth != null && (auth.uid === $from || auth.uid === $to)"
+        }
+      }
+    },
+    "chats": {
+      "$chat": {
+        ".read": "auth != null && data.child('members').child(auth.uid).val() === true",
+        ".write": "auth != null && (( !data.exists() && newData.child('createdBy').val() === auth.uid) || data.child('members').child(auth.uid).val() === true || newData.child('createdBy').val() === auth.uid)",
+        "members": {
+          "$member": {
+            ".write": "auth != null && (auth.uid === $member || data.parent().parent().child('createdBy').val() === auth.uid || data.parent().parent().child('members').child(auth.uid).val() === true)"
+          }
+        },
+        "messages": {
+          "$message": {
+            ".read": "auth != null && root.child('chats').child($chat).child('members').child(auth.uid).val() === true",
+            ".write": "auth != null && root.child('chats').child($chat).child('members').child(auth.uid).val() === true && ((!data.exists() && newData.child('senderUid').val() === auth.uid) || data.child('senderUid').val() === auth.uid)"
+          }
+        }
+      }
+    },
+    "userChats": {
+      "$uid": {
+        "$chat": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && root.child('chats').child($chat).child('members').child(auth.uid).val() === true"
+        }
+      }
+    },
+    "userChatState": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "calls": {
+      "$call": {
+        ".read": "auth != null && (data.child('participants').child(auth.uid).exists() || newData.child('participants').child(auth.uid).exists())",
+        ".write": "auth != null && (data.child('participants').child(auth.uid).exists() || newData.child('callerUid').val() === auth.uid || newData.child('participants').child(auth.uid).exists())"
+      }
+    },
+    "callInbox": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$call": {
+          ".write": "auth != null && (auth.uid === $uid || newData.child('callerUid').val() === auth.uid || data.child('callerUid').val() === auth.uid)"
+        }
+      }
+    },
+    "callHistory": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "communities": {
+      ".read": "auth != null",
+      "$cid": {
+        ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || data.child('ownerUid').val() === auth.uid)",
+        "members": {
+          "$memberUid": {
+            ".write": "auth != null && (auth.uid === $memberUid || root.child('communities').child($cid).child('ownerUid').val() === auth.uid)"
+          }
+        }
+      }
+    },
+    "supportTickets": {
+      ".read": "auth != null && (auth.token.admin === true || auth.token.soulxAdmin === true)",
+      "$ticket": {
+        ".read": "auth != null && (auth.token.admin === true || auth.token.soulxAdmin === true || data.child('uid').val() === auth.uid)",
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || auth.token.admin === true || auth.token.soulxAdmin === true)",
+        ".validate": "!newData.exists() || (newData.child('uid').isString() && newData.child('createdAt').isNumber())"
+      },
+      ".indexOn": [
+        "uid"
+      ]
+    },
+    "appConfig": {
+      ".read": "auth != null",
+      "$doc": {
+        ".write": "auth != null && (auth.token.admin === true || auth.token.soulxAdmin === true)"
+      }
+    },
+    "admin": {
+      ".read": "auth != null && (auth.token.admin === true || auth.token.soulxAdmin === true)",
+      ".write": "auth != null && (auth.token.admin === true || auth.token.soulxAdmin === true)"
+    },
+    "supportMessages": {
+      ".read": "auth != null && (auth.token.admin === true || auth.token.soulxAdmin === true)",
+      "$ticket": {
+        ".read": "auth != null && (auth.token.admin === true || auth.token.soulxAdmin === true || root.child('supportTickets').child($ticket).child('uid').val() === auth.uid)",
+        "$message": {
+          ".write": "auth != null && (auth.token.admin === true || auth.token.soulxAdmin === true || (!data.exists() && root.child('supportTickets').child($ticket).child('uid').val() === auth.uid && newData.child('uid').val() === auth.uid && newData.child('role').val() === 'user'))",
+          ".validate": "!newData.exists() || (newData.child('uid').isString() && newData.child('text').isString() && newData.child('createdAt').isNumber() && newData.child('text').val().length <= 4000)"
+        }
+      }
+    }
+  }
+}
